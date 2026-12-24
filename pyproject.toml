@@ -1,0 +1,65 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "koha-api-client"
+description = "Call the Koha library system's REST API from the command line or Python, with the sign-in handled for you"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "Koha Solutions" }]
+keywords = ["koha", "koha-ils", "library", "ils", "rest-api", "oauth2"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Intended Audience :: System Administrators",
+  "Programming Language :: Python :: 3",
+  "Typing :: Typed",
+]
+dynamic = ["version"]
+# Python's own library does the rest: nothing else to install, nothing else to trust with the API key.
+dependencies = ["tomli>=2; python_version < '3.11'"]
+
+[project.urls]
+Homepage = "https://github.com/kohasolutions/koha-api-client"
+Changelog = "https://github.com/kohasolutions/koha-api-client/blob/main/CHANGELOG.md"
+Issues = "https://github.com/kohasolutions/koha-api-client/issues"
+
+[project.scripts]
+koha-api = "koha_api.cli:main"
+
+[tool.hatch.version]
+path = "src/koha_api/__init__.py"
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests/unit", "examples", "README.md", "CHANGELOG.md", "TESTED.md", "LICENSE"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/koha_api"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM", "RUF"]
+ignore = ["S310"] # the address is checked to be http(s) in config.clean_url
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S"]
+
+[tool.mypy]
+strict = true
+files = ["src", "examples"]
+mypy_path = "src"
+python_version = "3.10"
+
+[[tool.mypy.overrides]]
+module = "tomli" # installed on Python 3.10 only
+ignore_missing_imports = true
+
+[dependency-groups]
+dev = ["build", "mypy", "pytest", "ruff"]
