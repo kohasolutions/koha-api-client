@@ -192,6 +192,9 @@ python -m venv .venv && .venv/bin/pip install -e . --group dev
 
 ## Related
 
+- [Python, TypeScript and PHP side by side](https://github.com/kohasolutions/koha-api-spec/blob/main/COMPARE.md): the same example in each
+- [koha-api-client-js](https://github.com/kohasolutions/koha-api-client-js): this SDK for TypeScript and JavaScript
+- [koha-api-client-php](https://github.com/kohasolutions/koha-api-client-php): this SDK for PHP
 - [koha-health-check](https://github.com/kohasolutions/koha-health-check): find out why a Koha server is broken
 - [koha-sql-reports](https://github.com/kohasolutions/koha-sql-reports): SQL reports that work on current Koha
 - Knowledge base: [Koha articles](https://kohasolutions.com/knowledge-base)
