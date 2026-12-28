@@ -51,7 +51,10 @@ def permission_names(body: Any) -> str:
     for entry in needed if isinstance(needed, list) else [needed]:
         if isinstance(entry, dict):
             for module, sub in entry.items():
-                detail = sub if isinstance(sub, str) and sub != "1" else "" if sub in (1, "1") else json.dumps(sub)
+                if isinstance(sub, list):  # any one of them is enough
+                    detail = " or ".join(map(str, sub))
+                else:
+                    detail = "" if sub in (1, "1") else sub if isinstance(sub, str) else json.dumps(sub)
                 names.append(f"{module} ({detail})" if detail else str(module))
     return " or ".join(names)
 
