@@ -4,19 +4,25 @@ build-backend = "hatchling.build"
 
 [project]
 name = "koha-api-client"
-description = "Call the Koha library system's REST API from the command line or Python, with the sign-in handled for you"
+description = "Open source SDK and command line for the REST API of the Koha library system: sign-in, paging, clear errors"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
 authors = [{ name = "Koha Solutions" }]
-keywords = ["koha", "koha-ils", "library", "ils", "rest-api", "oauth2"]
+keywords = ["koha", "koha-ils", "library", "ils", "rest-api", "api-client", "sdk", "oauth2"]
 classifiers = [
   "Development Status :: 5 - Production/Stable",
   "Environment :: Console",
   "Intended Audience :: Developers",
   "Intended Audience :: System Administrators",
+  "Operating System :: OS Independent",
   "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
   "Typing :: Typed",
 ]
 dynamic = ["version"]
@@ -25,6 +31,8 @@ dependencies = ["tomli>=2; python_version < '3.11'"]
 
 [project.urls]
 Homepage = "https://github.com/kohasolutions/koha-api-client"
+Documentation = "https://github.com/kohasolutions/koha-api-client#readme"
+Source = "https://github.com/kohasolutions/koha-api-client"
 Changelog = "https://github.com/kohasolutions/koha-api-client/blob/main/CHANGELOG.md"
 Issues = "https://github.com/kohasolutions/koha-api-client/issues"
 

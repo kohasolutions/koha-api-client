@@ -1,10 +1,11 @@
 # koha-api-client
 
-Call the REST API of a Koha library system from the command line or from Python. It signs in for you, reads long lists
+An open source SDK and command line for the REST API of the Koha library system. It signs in for you, reads long lists
 page by page, prints tables, CSV or JSON, and when Koha refuses a request it says why and what to change.
 
 [![Checks](https://github.com/kohasolutions/koha-api-client/actions/workflows/ci.yml/badge.svg)](https://github.com/kohasolutions/koha-api-client/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/koha-api-client)](https://pypi.org/project/koha-api-client/)
+[![Tested on Koha 26.11](https://img.shields.io/badge/tested_on-Koha_26.11-2e7d32)](https://github.com/kohasolutions/koha-api-client/blob/main/TESTED.md)
 [![MIT licence](https://img.shields.io/badge/licence-MIT-blue)](https://github.com/kohasolutions/koha-api-client/blob/main/LICENSE)
 
 ## Who this is for
@@ -144,9 +145,12 @@ except KohaError as error:
     print(error.message, error.status)
 ```
 
-`patrons`, `items`, `biblios`, `holds`, `checkouts` and `libraries` have `get`, `find` and `list`. `find` and `list` also take
-any [Koha query](https://api.koha-community.org) as their first argument, such as `{"due_date": {"<": "2027-01-01T00:00:00Z"}}`.
-A read is sent again when Koha is away for a moment; nothing that writes ever is. Records are plain dictionaries with Koha's own field names, so a field added by a new Koha version is there at once.
+`patrons`, `items`, `biblios`, `holds`, `checkouts` and `libraries` have `get`, `find` and `list`.
+
+- `find` and `list` also take any [Koha query](https://api.koha-community.org) as their first argument, such as
+  `{"due_date": {"<": "2027-01-01T00:00:00Z"}}`.
+- A read is sent again when Koha is away for a moment; nothing that writes ever is.
+- Records are plain dictionaries with Koha's own field names, so a field added by a new Koha version is there at once.
 
 Ready-made scripts are in [examples/](https://github.com/kohasolutions/koha-api-client/tree/main/examples): overdue loans
 as CSV, new items, and correcting email addresses from a CSV file (a dry run first).

@@ -10,7 +10,7 @@ patrons, keys, record and items, and removed them.
 | koha-api-client | 1.0.0 |
 | Koha | **26.11.00** (koha-testing-docker) |
 | Python | 3.12.3 on Linux |
-| Run at | 2026-12-28T07:01:39Z |
+| Run at | 2026-12-28T07:14:48Z |
 | Result | **47 passed, 0 failed** |
 
 - login: a wrong secret is explained and nothing is saved
