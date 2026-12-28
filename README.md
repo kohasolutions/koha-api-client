@@ -192,6 +192,7 @@ python -m venv .venv && .venv/bin/pip install -e . --group dev
 
 ## Related
 
+- [Show Koha data in your own website or app](https://github.com/kohasolutions/koha-api-spec/blob/main/WHAT-YOU-CAN-SHOW.md): what you can show, with ready examples
 - [Python, TypeScript and PHP side by side](https://github.com/kohasolutions/koha-api-spec/blob/main/COMPARE.md): the same example in each
 - [koha-api-client-js](https://github.com/kohasolutions/koha-api-client-js): this SDK for TypeScript and JavaScript
 - [koha-api-client-php](https://github.com/kohasolutions/koha-api-client-php): this SDK for PHP
