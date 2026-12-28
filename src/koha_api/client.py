@@ -21,6 +21,9 @@ from .config import Profile
 from .errors import KohaError, from_response
 
 PAGE_SIZE = 100
+# Koha is restarting, or a server in front of it is: a read may be sent again after these seconds.
+AWAY = (502, 503, 504)
+WAITS = (0.5, 2.0)
 FORMATS = {
     "json": "application/json",
     "marcxml": "application/marcxml+xml",
@@ -83,11 +86,12 @@ class Koha:
         insecure: bool = False,
         timeout: float = 60,
         clock: Callable[[], float] = time.monotonic,
+        sleep: Callable[[float], None] = time.sleep,
     ) -> None:
         self.url = config.clean_url(url)
         self.auth = config.check_auth(auth or ("oauth" if client_id else "none"))
         self.timeout = timeout
-        self._id, self._secret, self._clock = client_id, client_secret, clock
+        self._id, self._secret, self._clock, self._sleep = client_id, client_secret, clock, sleep
         self._token, self._token_until = "", 0.0
         context = ssl.create_default_context()
         if insecure:
@@ -144,7 +148,10 @@ class Koha:
         embed: str = "",
         accept: str = "application/json",
     ) -> Response:
-        """Sends one request. Raises `KohaError` when Koha refuses it."""
+        """Sends one request. Raises `KohaError` when Koha refuses it.
+
+        A GET is sent again, twice at most, when Koha is away for a moment. Nothing that writes is ever sent again.
+        """
         path = self._path(path)
         headers = {"Accept": accept}
         if embed:
@@ -156,6 +163,11 @@ class Koha:
         if params:
             path += ("&" if "?" in path else "?") + urlencode(_parameters(params))
         response = self._signed(method, path, data, headers)
+        for wait in WAITS if method == "GET" else ():
+            if response.status not in AWAY:
+                break
+            self._sleep(wait)
+            response = self._signed(method, path, data, headers)
         if response.status == 401 and self.auth == "oauth":
             # The token was dropped on the server's side. Koha did nothing with the request, so it is safe to repeat.
             self._token = ""
@@ -291,10 +303,11 @@ class Collection:
         found: dict[str, Any] = self.koha.get(f"{self.path}/{quote(str(record_id), safe='')}", embed=embed)
         return found
 
-    def list(self, *, limit: int | None = None, embed: str = "") -> Iterator[dict[str, Any]]:
-        return self.search(limit=limit, embed=embed)
+    def find(self, q: Mapping[str, Any] | None = None, *, embed: str = "", **fields: Any) -> dict[str, Any] | None:
+        """The first record that matches, or None: `find(cardnumber="23529000318858")`."""
+        return next(self.list(q, limit=1, embed=embed, **fields), None)
 
-    def search(
+    def list(
         self,
         q: Mapping[str, Any] | None = None,
         *,
@@ -303,7 +316,7 @@ class Collection:
         embed: str = "",
         **fields: Any,
     ) -> Iterator[dict[str, Any]]:
-        """Records that match every field given: `search(surname="Khan")`, `search(title=contains("history"))`.
+        """Every record, or those that match every field given: `list(surname="Khan")`, `list(title=contains("war"))`.
 
         `q` takes any query Koha's API understands, for what fields cannot say.
         """

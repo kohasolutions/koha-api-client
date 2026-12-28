@@ -7,7 +7,8 @@
 #   ["pref", NAME, VALUE]   changes one of the REST settings
 #   ["teardown"]            removes what setup created and restores the settings
 # When the input ends without a teardown (the test was stopped), it does the teardown by itself.
-# Everything it creates is marked KAC; it never touches a row it did not create.
+# Its first argument is a marker of three capital letters, such as KAC, one for each SDK: everything it creates carries it, so that
+# the tests of two languages can run at the same time. It never touches a row it did not create.
 use Modern::Perl;
 use JSON qw( encode_json decode_json );
 use C4::Context;
@@ -30,6 +31,8 @@ use Koha::Patrons;
 
 my @PREFS = qw( RESTOAuth2ClientCredentials RESTBasicAuth RESTPublicAPI RESTPublicAnonymousRequests RESTdefaultPageSize );
 C4::Context->interface('commandline');
+my $M = shift @ARGV // 'KAC';
+die "the marker is three capital letters\n" unless $M =~ /\A[A-Z]{3}\z/;
 my $state;    # what setup created, until teardown has removed it
 
 sub run {
@@ -38,11 +41,11 @@ if ( $action eq 'pref' ) {
     die "not a REST setting\n" unless grep { $_ eq $args[0] } @PREFS;
     C4::Context->set_preference(@args);
 } elsif ( $action eq 'setup' ) {
-    die "a library KAC1 exists already: run teardown first\n" if Koha::Libraries->find('KAC1');
+    die "a library ${M}1 exists already: run teardown first\n" if Koha::Libraries->find("${M}1");
     $state = { prefs => { map { $_ => C4::Context->preference($_) } @PREFS } };
     C4::Context->set_preference( 'RESTOAuth2ClientCredentials', 1 );
     C4::Context->set_preference( 'RESTBasicAuth',               1 );
-    Koha::Library->new( { branchcode => 'KAC1', branchname => 'Client Test Library' } )->store;
+    Koha::Library->new( { branchcode => "${M}1", branchname => 'Client Test Library' } )->store;
     my $category = Koha::Patron::Categories->search( { category_type => 'A' } )->next->categorycode;
     my $n        = 0;
 
@@ -52,33 +55,33 @@ if ( $action eq 'pref' ) {
         $n++;
         my $patron = Koha::Patron->new(
             {
-                surname      => "KAC $surname", firstname => "Test $n", cardnumber => "KACCARD$n", userid => "kacuser$n",
-                categorycode => $category, branchcode => 'KAC1', flags => $flags, dateexpiry => '2099-12-31',
+                surname      => "$M $surname", firstname => "Test $n", cardnumber => "${M}CARD$n", userid => lc("${M}user$n"),
+                categorycode => $category, branchcode => "${M}1", flags => $flags, dateexpiry => '2099-12-31',
             }
         )->store;
         $state->{patrons}{$key} = $patron->borrowernumber + 0;
         next if $key =~ /^reader/;
         $patron->set_password( { password => 'Kac-test-Pass1', skip_validation => 1 } );
-        my $api = Koha::ApiKey->new( { patron_id => $patron->borrowernumber, description => 'KAC live test' } )->store;
+        my $api = Koha::ApiKey->new( { patron_id => $patron->borrowernumber, description => "$M live test" } )->store;
         $state->{keys}{$key} = { client_id => $api->client_id, client_secret => $api->plain_text_secret };
     }
     my $record = MARC::Record->new;
     $record->leader('00000nam a2200000 a 4500');
-    $record->append_fields( MARC::Field->new( '245', '1', '0', a => 'KAC test book' ) );
+    $record->append_fields( MARC::Field->new( '245', '1', '0', a => "$M test book" ) );
     ( $state->{biblio_id}, my $bi ) = AddBiblio( $record, '' );
     my $itype = Koha::ItemTypes->search( { notforloan => 0 }, { order_by => 'itemtype' } )->search( { itemtype => { -in => [ 'BK', 'CF', 'CR' ] } } )->next->itemtype;
     for my $i ( 1 .. 3 ) {
         push @{ $state->{items} }, Koha::Item->new(
             {
-                biblionumber => $state->{biblio_id}, biblioitemnumber => $bi, barcode => "KACITEM$i",
-                homebranch   => 'KAC1',            holdingbranch    => 'KAC1', itype => $itype,
+                biblionumber => $state->{biblio_id}, biblioitemnumber => $bi, barcode => "${M}ITEM$i",
+                homebranch   => "${M}1",            holdingbranch    => "${M}1", itype => $itype,
             }
         )->store->itemnumber + 0;
     }
     return $state;
 } elsif ( $action eq 'teardown' ) {
     return 'nothing to restore' unless $state;
-    my @patrons = map { $_->borrowernumber } Koha::Patrons->search( { cardnumber => { -like => 'KACCARD%' }, branchcode => 'KAC1' } )->as_list;
+    my @patrons = map { $_->borrowernumber } Koha::Patrons->search( { cardnumber => { -like => "${M}CARD%" }, branchcode => "${M}1" } )->as_list;
     Koha::Holds->search( { borrowernumber => \@patrons } )->delete     if @patrons;
     if (@patrons) {
         my $loans = Koha::Checkouts->search( { borrowernumber => \@patrons } );
@@ -100,7 +103,7 @@ if ( $action eq 'pref' ) {
     if ( my $biblio = $state->{biblio_id} ) {
         $dbh->do( "DELETE FROM $_ WHERE biblionumber = ?", undef, $biblio ) for qw( deleteditems deletedbiblioitems deletedbiblio );
     }
-    if ( my $library = Koha::Libraries->find('KAC1') ) { $library->delete }
+    if ( my $library = Koha::Libraries->find("${M}1") ) { $library->delete }
     C4::Context->set_preference( $_, $state->{prefs}{$_} ) for keys %{ $state->{prefs} || {} };
     undef $state;
     return 'restored';

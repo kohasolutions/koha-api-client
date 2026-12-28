@@ -59,13 +59,13 @@ def test_pages_stop_when_the_last_page_is_exactly_full(fake):
 
 
 def test_a_limit_does_not_fetch_more_than_it_needs(fake):
-    assert len(list(client(fake).patrons.search(limit=5))) == 5
+    assert len(list(client(fake).patrons.list(limit=5))) == 5
     assert [request["query"]["_per_page"] for request in fake.sent("/patrons")] == ["5"]
-    assert list(client(fake).patrons.search(limit=0)) == []
+    assert list(client(fake).patrons.list(limit=0)) == []
 
 
 def test_a_limit_above_one_page(fake):
-    assert len(list(client(fake).patrons.search(limit=150))) == 150
+    assert len(list(client(fake).patrons.list(limit=150))) == 150
 
 
 @pytest.mark.parametrize(
@@ -77,12 +77,12 @@ def test_a_limit_above_one_page(fake):
     ],
 )
 def test_search_fields_become_a_koha_query(fake, arguments, query):
-    list(client(fake).patrons.search(**arguments))
+    list(client(fake).patrons.list(**arguments))
     assert json.loads(fake.sent("/patrons")[0]["query"]["q"]) == query
 
 
 def test_with_an_embedded_record_the_fields_are_named_exactly(fake):
-    list(client(fake).patrons.search({"due": 1}, embed="library", library_id="CPL", **{"library.name": "x"}))
+    list(client(fake).patrons.list({"due": 1}, embed="library", library_id="CPL", **{"library.name": "x"}))
     query = json.loads(fake.sent("/patrons")[0]["query"]["q"])
     assert query == {"-and": [{"due": 1}, {"me.library_id": "CPL", "library.name": "x"}]}
 

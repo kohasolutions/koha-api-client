@@ -3,7 +3,7 @@
 from koha_api import Koha, contains
 
 koha = Koha.from_config()                      # what `koha-api login` saved
-for patron in koha.patrons.search(surname=contains("khan")):
+for patron in koha.patrons.list(surname=contains("khan")):
     print(patron["cardnumber"], patron["surname"])
 """
 

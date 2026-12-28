@@ -133,8 +133,10 @@ from koha_api import Koha, KohaError, contains
 
 koha = Koha.from_config()  # or Koha("https://staff.library.example.org", client_id, client_secret)
 
-for patron in koha.patrons.search(surname=contains("khan"), library_id="CPL"):
+for patron in koha.patrons.list(surname=contains("khan"), library_id="CPL"):
     print(patron["cardnumber"], patron["surname"])
+
+patron = koha.patrons.find(cardnumber="23529000318858")  # one record, or None
 
 try:
     hold = koha.post("/holds", {"patron_id": 51, "biblio_id": 262, "pickup_library_id": "CPL"})
@@ -142,9 +144,9 @@ except KohaError as error:
     print(error.message, error.status)
 ```
 
-`patrons`, `items`, `biblios`, `holds`, `checkouts` and `libraries` have `get`, `list` and `search`. `search` also takes
-any [Koha query](https://api.koha-community.org) as its first argument, such as `{"due_date": {"<": "2027-01-01T00:00:00Z"}}`.
-Records are plain dictionaries with Koha's own field names, so a field added by a new Koha version is there at once.
+`patrons`, `items`, `biblios`, `holds`, `checkouts` and `libraries` have `get`, `find` and `list`. `find` and `list` also take
+any [Koha query](https://api.koha-community.org) as their first argument, such as `{"due_date": {"<": "2027-01-01T00:00:00Z"}}`.
+A read is sent again when Koha is away for a moment; nothing that writes ever is. Records are plain dictionaries with Koha's own field names, so a field added by a new Koha version is there at once.
 
 Ready-made scripts are in [examples/](https://github.com/kohasolutions/koha-api-client/tree/main/examples): overdue loans
 as CSV, new items, and correcting email addresses from a CSV file (a dry run first).

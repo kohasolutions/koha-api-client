@@ -245,7 +245,7 @@ def run_list(args: argparse.Namespace) -> int:
         for field, value in args.filters
     ]
     limit = None if args.all else args.limit
-    rows = collection.search({"-and": parts} if parts else None, limit=limit and limit + 1, embed=args.embed)
+    rows = collection.list({"-and": parts} if parts else None, limit=limit and limit + 1, embed=args.embed)
     try:
         if limit is None:
             show(rows, args, COLUMNS[args.collection])

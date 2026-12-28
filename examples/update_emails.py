@@ -16,7 +16,7 @@ write = "--write" in sys.argv
 koha = Koha.from_config()
 with open(sys.argv[1], newline="", encoding="utf-8-sig") as file:
     for line in csv.DictReader(file):
-        patron = next(koha.patrons.search(cardnumber=line["cardnumber"], limit=1), None)
+        patron = koha.patrons.find(cardnumber=line["cardnumber"])
         if patron is None:
             print(f"{line['cardnumber']}: no such patron")
         elif patron["email"] != line["email"]:
