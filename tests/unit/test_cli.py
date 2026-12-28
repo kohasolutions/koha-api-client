@@ -164,6 +164,12 @@ def test_a_marc_record_comes_out_untouched(run, fake):
     assert fake.sent("/biblios/5")[0]["headers"]["Accept"] == "application/marc"
 
 
+def test_get_says_when_there_may_be_more_rows(run, fake):
+    for rows, said in ((20, True), (19, False)):
+        fake.answer("GET", "/biblios", 200, [{"biblio_id": n} for n in range(rows)])
+        assert ("Add --all" in run("get", "/biblios")[2]) is said
+
+
 def test_check_shows_what_the_key_may_read(run, fake):
     refused = {
         "error": "Authorization failure. Missing required permission(s).",

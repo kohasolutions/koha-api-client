@@ -142,6 +142,16 @@ def scenarios(tool, server, state):
     check(
         f"patrons list --all: all {in_koha} patrons, each once", len(ids) == len(set(ids)) == in_koha, (len(ids), err)
     )
+    # Two lists whose number Koha does not tell.
+    code, out, err = tool.api("biblios", "list", "--limit", "250", "--csv", "--fields", "biblio_id")
+    ids = out.split()[1:]
+    check("biblios list --limit 250: more than one page, each once", len(ids) == len(set(ids)) == 250, (len(ids), err))
+    code, out, err = tool.api(
+        "get", "/authorities", "_order_by=+authority_id", "--all", "--csv", "--fields", "authority_id"
+    )
+    ids, in_koha = out.split()[1:], server("counts")["auth_header"]
+    good = in_koha > 100 and len(ids) == len(set(ids)) == in_koha
+    check(f"get /authorities --all: all {in_koha}, each once", good, (len(ids), err))
     code, out, err = tool.api("patrons", "search", "bogus=1")
     check("patrons search: an unknown field gives a useful hint", "field name is wrong" in err, err)
     code, out, err = tool.api("patrons", "get", "99999999")

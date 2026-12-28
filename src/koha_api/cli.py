@@ -216,6 +216,8 @@ def run_get(args: argparse.Namespace) -> int:
         show(rows, args)
         if isinstance(rows, list) and response.total is not None and response.total > len(rows):
             note(f"{len(rows)} of {response.total}. Add --all for every row.")
+        elif isinstance(rows, list) and response.total is None and str(len(rows)) == str(params.get("_per_page", 20)):
+            note("Koha does not tell how many there are. Add --all for every row.")
     else:
         write_bytes(response.content)
     return 0

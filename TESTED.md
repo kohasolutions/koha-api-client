@@ -7,11 +7,11 @@ patrons, keys, record and items, and removed them.
 
 | | |
 |---|---|
-| koha-api-client | 1.0.0 |
+| koha-api-client | 1.0.1 |
 | Koha | **26.11.00** (koha-testing-docker) |
 | Python | 3.12.3 on Linux |
-| Run at | 2026-12-28T07:14:48Z |
-| Result | **47 passed, 0 failed** |
+| Run at | 2026-12-28T08:39:01Z |
+| Result | **49 passed, 0 failed** |
 
 - login: a wrong secret is explained and nothing is saved
 - login: an unknown client ID is explained
@@ -25,6 +25,8 @@ patrons, keys, record and items, and removed them.
 - patrons search: = matches the whole value only
 - patrons search: % is a plain character
 - patrons list --all: all 546 patrons, each once
+- biblios list --limit 250: more than one page, each once
+- get /authorities --all: all 1720, each once
 - patrons search: an unknown field gives a useful hint
 - patrons get: a missing patron
 - items search: the copies of a record

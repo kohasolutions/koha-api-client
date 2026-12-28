@@ -11,5 +11,5 @@ from .client import Collection, Koha, Response, contains
 from .config import Profile
 from .errors import KohaError
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 __all__ = ["Collection", "Koha", "KohaError", "Profile", "Response", "__version__", "contains"]

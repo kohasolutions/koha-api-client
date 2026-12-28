@@ -187,17 +187,20 @@ class Koha:
         query = {"_per_page": PAGE_SIZE, **(params or {})}
         if order_by:
             query.setdefault("_order_by", order_by)
-        page = 1
+        page, size, before = 1, int(query["_per_page"]), None
         while True:
             response = self.request("GET", path, {**query, "_page": page}, embed=embed)
-            rows = response.json()
+            rows, total = response.json(), response.total
             if not isinstance(rows, list):
                 raise KohaError(f"{path} does not give a list.", "Ask for it without --all.")
-            yield from rows
-            total = response.total
-            if not rows or total is None or page * int(query["_per_page"]) >= total:
+            # Koha does not tell the number of some lists, /biblios among them: those end with a page that is not full.
+            # A list that has no pages gives the same rows again.
+            if total is None and rows == before:
                 return
-            page += 1
+            yield from rows
+            if len(rows) != size if total is None else not rows or page * size >= total:
+                return
+            page, before = page + 1, rows
 
     # Signing in -------------------------------------------------------------------------------------------------
 
