@@ -10,8 +10,8 @@ patrons, keys, record and items, and removed them.
 | koha-api-client | 1.0.0 |
 | Koha | **26.11.00** (koha-testing-docker) |
 | Python | 3.12.3 on Linux |
-| Run at | 2026-12-24T07:01:26Z |
-| Result | **46 passed, 0 failed** |
+| Run at | 2026-12-28T06:48:08Z |
+| Result | **47 passed, 0 failed** |
 
 - login: a wrong secret is explained and nothing is saved
 - login: an unknown client ID is explained
@@ -39,6 +39,7 @@ patrons, keys, record and items, and removed them.
 - holds list: the cancelled hold is gone
 - post: a checkout through the generic command
 - checkouts list: with the title of the embedded record
+- checkouts list: a filter on a field that the embedded records have too
 - post: a missing field is named
 - get: a path Koha does not have
 - get --all: any list

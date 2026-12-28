@@ -81,6 +81,12 @@ def test_search_fields_become_a_koha_query(fake, arguments, query):
     assert json.loads(fake.sent("/patrons")[0]["query"]["q"]) == query
 
 
+def test_with_an_embedded_record_the_fields_are_named_exactly(fake):
+    list(client(fake).patrons.search({"due": 1}, embed="library", library_id="CPL", **{"library.name": "x"}))
+    query = json.loads(fake.sent("/patrons")[0]["query"]["q"])
+    assert query == {"-and": [{"due": 1}, {"me.library_id": "CPL", "library.name": "x"}]}
+
+
 def test_post_sends_json(fake):
     fake.answer("POST", "/holds", 201, {"hold_id": 7})
     assert client(fake).post("/holds", {"patron_id": 1}) == {"hold_id": 7}

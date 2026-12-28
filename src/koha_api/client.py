@@ -309,7 +309,12 @@ class Collection:
         """
         if limit is not None and limit < 1:
             return
-        query = {name: value.query() if isinstance(value, contains) else value for name, value in fields.items()}
+        # With an embedded record, Koha cannot tell whose library_id is meant and fails: "me." names the main record.
+        own = "me." if embed else ""
+        query = {
+            name if "." in name else own + name: value.query() if isinstance(value, contains) else value
+            for name, value in fields.items()
+        }
         both = [part for part in (q, query) if part]
         params: dict[str, Any] = {"_per_page": min(limit or PAGE_SIZE, PAGE_SIZE)}
         if both:

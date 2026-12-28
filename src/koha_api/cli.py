@@ -239,7 +239,11 @@ def run_send(args: argparse.Namespace) -> int:
 
 def run_list(args: argparse.Namespace) -> int:
     collection: Collection = getattr(connect(args), args.collection)
-    parts = [{field: value.query() if isinstance(value, contains) else value} for field, value in args.filters]
+    own = "me." if args.embed else ""  # see Collection.search
+    parts = [
+        {field if "." in field else own + field: value.query() if isinstance(value, contains) else value}
+        for field, value in args.filters
+    ]
     limit = None if args.all else args.limit
     rows = collection.search({"-and": parts} if parts else None, limit=limit and limit + 1, embed=args.embed)
     try:

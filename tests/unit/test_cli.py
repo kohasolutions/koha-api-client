@@ -89,6 +89,12 @@ def test_filters(run, fake):
     }
 
 
+def test_filters_with_an_embedded_record(run, fake):
+    run("patrons", "search", "library_id=CPL", "library.name~x", "--embed", "library")
+    query = json.loads(fake.sent("/patrons")[0]["query"]["q"])
+    assert query == {"-and": [{"me.library_id": "CPL"}, {"library.name": {"-like": "%x%"}}]}
+
+
 def test_a_500_on_a_filter_points_to_the_field_name(run, fake):
     fake.answer("GET", "/patrons", 500, {"error": "Something went wrong, check Koha logs for details."})
     assert "field name is wrong" in run("patrons", "search", "bogus=1")[2]

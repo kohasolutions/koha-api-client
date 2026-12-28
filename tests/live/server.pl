@@ -80,7 +80,11 @@ if ( $action eq 'pref' ) {
     return 'nothing to restore' unless $state;
     my @patrons = map { $_->borrowernumber } Koha::Patrons->search( { cardnumber => { -like => 'KACCARD%' }, branchcode => 'KAC1' } )->as_list;
     Koha::Holds->search( { borrowernumber => \@patrons } )->delete     if @patrons;
-    Koha::Checkouts->search( { borrowernumber => \@patrons } )->delete if @patrons;
+    if (@patrons) {
+        my $loans = Koha::Checkouts->search( { borrowernumber => \@patrons } );
+        C4::Context->dbh->do( 'DELETE FROM checkout_renewals WHERE checkout_id = ?', undef, $_ ) for $loans->get_column('issue_id');
+        $loans->delete;
+    }
     C4::Context->dbh->do( 'DELETE FROM oauth_access_tokens WHERE client_id = ?', undef, $_->{client_id} ) for values %{ $state->{keys} };
     Koha::ApiKeys->search( { patron_id => \@patrons } )->delete        if @patrons;
     if ( my $biblio = $state->{biblio_id} && Koha::Biblios->find( $state->{biblio_id} ) ) {

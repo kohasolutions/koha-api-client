@@ -178,6 +178,12 @@ def scenarios(tool, server, state):
         "checkouts", "list", f"patron_id={reader}", "--embed", "item.biblio", "--csv", "--fields", fields
     )
     check("checkouts list: with the title of the embedded record", "KACITEM1,KAC test book" in out, out + err)
+    code, out, err = tool.api("checkouts", "list", "library_id=KAC1", "--embed", "patron,item.biblio", "--json")
+    check(
+        "checkouts list: a filter on a field that the embedded records have too",
+        code == 0 and len(json.loads(out)) == 1,
+        err,
+    )
     code, out, err = tool.api("post", "/holds", "--data", '{"patron_id": 1}')
     check("post: a missing field is named", "pickup_library_id: Missing property" in err, err)
     code, out, err = tool.api("get", "/nosuch")
