@@ -13,9 +13,57 @@ page by page, prints tables, CSV or JSON, and when Koha refuses a request it say
 - Library staff and administrators who want data out of Koha without writing a program.
 - Developers who connect Koha to another system and do not want to write the sign-in and the paging again.
 
-You need Python 3.10 or newer on your own computer, and an API key of your Koha. Nothing is installed on the server.
+You need Python on your own computer and an API key of your Koha. Nothing is installed on the server.
 
-## Quick start
+## Step 1: Install Python and pipx
+
+koha-api-client is a Python program, so your computer needs Python first (3.11 or newer). It also needs pipx, a free tool that
+installs Python programs. You do this once. Only this step differs between Windows and Ubuntu.
+
+### On Windows
+
+1. Download Python from [python.org/downloads](https://www.python.org/downloads/), open the file and click **Install**.
+2. Click **Start**, type `PowerShell` and open it.
+3. Check Python. The first time, this may download it, so wait until it prints a number:
+
+   ```powershell
+   py --version
+   ```
+
+4. Install pipx:
+
+   ```powershell
+   py -m pip install --user pipx
+   py -m pipx ensurepath
+   ```
+
+5. **Close PowerShell and open it again**, so that it finds the new program.
+
+### On Ubuntu
+
+Use Ubuntu 24.04 or newer: the Python of 22.04 is too old. Open the Terminal:
+
+```bash
+sudo apt update
+sudo apt install python3 pipx
+pipx ensurepath
+```
+
+**Close the Terminal and open it again**, so that it finds the new programs.
+
+### On a Mac
+
+With [Homebrew](https://brew.sh): `brew install pipx`, then `pipx ensurepath`. Close the Terminal and open it again.
+
+### Check it
+
+```bash
+pipx --version
+```
+
+It must print a number. From here on, the commands are the same on every system.
+
+## Step 2: Install koha-api-client and sign in
 
 First [switch the API on in Koha](#before-you-start-switch-the-api-on-in-koha). Then:
 
